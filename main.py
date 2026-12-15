@@ -51,24 +51,29 @@ def rho(n):
     c = 1
     while True:
         y = 2
-        x = y
-        q = 1
+        r = 16
         g = 1
-        r = 1
-        m = 128
-        ys = y
         while g == 1:
             x = y
-            for _ in range(r):
+            for _ in range(r >> 2):
+                y = (y * y + c) % n
+                y = (y * y + c) % n
+                y = (y * y + c) % n
                 y = (y * y + c) % n
             k = 0
-            while k < r and g == 1:
+            q = 1
+            while k < r:
                 ys = y
-                for _ in range(min(m, r - k)):
-                    y = (y * y + c) % n
-                    q = q * (x - y) % n
+                for _ in range(min(128, r - k) >> 2):
+                    y1 = (y * y + c) % n
+                    y2 = (y1 * y1 + c) % n
+                    y3 = (y2 * y2 + c) % n
+                    y = (y3 * y3 + c) % n
+                    q = q * (x - y1) * (x - y2) * (x - y3) * (x - y) % n
                 g = gcd(q, n)
-                k += m
+                if g != 1:
+                    break
+                k += 128
             r <<= 1
         if g == n:
             g = 1
@@ -117,8 +122,12 @@ def factor(x):
 def solve(data):
     n = int(data[0])
     res = []
+    memo = {}
     for t in data[1:n + 1]:
-        res.append(' '.join(map(str, factor(int(t)))))
+        s = memo.get(t)
+        if s is None:
+            s = memo[t] = ' '.join(map(str, factor(int(t))))
+        res.append(s)
     return '\n'.join(res) + '\n'
 
 
